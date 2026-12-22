@@ -1,6 +1,8 @@
 # Code SOP Team for DeepSeek Harness
 
-**简体中文** · 把"聊完就散"的开发协作，变成先规划、可验收、能连跑的团队级工程流程 —— 装进 [DeepSeek Harness（`dsh`）](https://github.com/deepseek-ai/deepseek-harness) 的一个插件。
+**简体中文** · [English](README.en.md)
+
+把"聊完就散"的开发协作，变成先规划、可验收、能连跑的团队级工程流程 —— 装进 [DeepSeek Harness（`dsh`）](https://github.com/deepseek-ai/deepseek-harness) 的一个插件。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![dsh-plugin](https://img.shields.io/badge/topic-dsh--plugin-181717?logo=github)](https://github.com/topics/dsh-plugin)
@@ -71,7 +73,7 @@
 ```sh
 dsh plugin add github:wangqiqi/code-sop-team-dsh
 # 或固定版本：
-dsh plugin add github:wangqiqi/code-sop-team-dsh#v0.1.0
+dsh plugin add github:wangqiqi/code-sop-team-dsh#v0.1.1
 ```
 
 装完重启 profile，验证：

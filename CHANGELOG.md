@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-22
+
+### Added
+
+- bundle 图标 `icon.png`（≤256KiB，dsh manifest 校验通过）。
+- 英文版 README（`README.en.md`）与双语语言切换链接。
+- `docs/CONNECTORS.md`：MCP 连接器品类占位符说明（dsh 语境适配）。
+- `scripts/verify-install.sh`：发布前端到端自查（52 用例 + 生成器幂等 + file 通道安装断言 13 preset）。
+
 ## [0.1.0] - 2026-12-22
 
 首个公开版本。移植自 code-sop-team-zcode v2.8.0，按 DeepSeek Harness 机制重写。
