@@ -493,8 +493,10 @@ class GateTest(unittest.TestCase):
         self.run_gate("approve", check=True)
         self.mark_done()
         # 建 initial commit：让 HEAD 非空，才能测「HEAD 变更 → 不复用」分支
+        # （显式 -c 身份：CI runner 无全局 git 身份，缺了 commit 静默失败 → 无 HEAD）
         subprocess.run(["git", "add", "-A"], cwd=str(self.tmp), check=False, capture_output=True)
-        subprocess.run(["git", "commit", "-q", "-m", "init", "--allow-empty"],
+        subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t",
+                        "commit", "-q", "-m", "init", "--allow-empty"],
                        cwd=str(self.tmp), check=False, capture_output=True)
         self.run_gate("verify", check=True)
         r2 = self.run_gate("verify", "--reuse")
@@ -509,7 +511,8 @@ class GateTest(unittest.TestCase):
         probe.unlink()
         # 维度二：HEAD 变更（新 commit）→ 不复用
         subprocess.run(["git", "add", "-A"], cwd=str(self.tmp), check=False, capture_output=True)
-        subprocess.run(["git", "commit", "-q", "-m", "second", "--allow-empty"],
+        subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t",
+                        "commit", "-q", "-m", "second", "--allow-empty"],
                        cwd=str(self.tmp), check=False, capture_output=True)
         r4 = self.run_gate("verify", "--reuse")
         self.assertNotIn("REUSED", r4.stdout)

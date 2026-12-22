@@ -25,7 +25,7 @@ Prerequisite: [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness
 ```sh
 dsh plugin add github:wangqiqi/code-sop-team-dsh
 # or pin a version:
-dsh plugin add github:wangqiqi/code-sop-team-dsh#v0.2.0
+dsh plugin add github:wangqiqi/code-sop-team-dsh#v0.2.1
 ```
 
 Restart the profile, then verify:
@@ -33,6 +33,8 @@ Restart the profile, then verify:
 ```sh
 dsh --dump-config | grep sopteam   # 13 preset rows means success
 ```
+
+**Also installable from the Discover tab**: enable the experimental **Custom plugin indexes** bundle in the DSH Plugins page → Add index source → `https://znza.top/code-sop-team-dsh/index.json` (the account-level GitHub Pages domain redirects `github.io` URLs, which dsh rejects for index sources — use the custom domain).
 
 ## Usage
 

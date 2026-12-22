@@ -86,7 +86,7 @@ dsh --dump-config | grep sopteam   # 看到 preset-sopteam 等 13 行即成功
 **也支持从 Discover 页安装**：DSH 插件页开启实验特性 **Custom plugin indexes** → Add index source → 填入：
 
 ```
-https://wangqiqi.github.io/code-sop-team-dsh/index.json
+https://znza.top/code-sop-team-dsh/index.json
 ```
 
 本地开发安装（file 通道）：
