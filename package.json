@@ -1,7 +1,7 @@
 {
   "name": "code-sop-team-dsh",
   "description": "A 13-role engineering SOP team for DeepSeek Harness: 12 member agent presets (@ mention or delegate) + an orchestrator skill that enforces plan approval, task verification, exit verification and the patch-loop limit.",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "type": "module",
   "main": "lib/index.js",
   "icon": "icon.png",

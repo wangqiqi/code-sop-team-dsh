@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
+### Changed
+
+- Phase 0 需求澄清改为**按风险分级**：生产级功能必须过 product-manager 澄清（吸收 spec-kit `clarify` 门 + MAST 实证：规格问题占多 agent 失败约 41.8%），试验级可直接进规划。
+- Phase 1 新增 **analyze 三方对照**步（孤儿 Goal / 越界 TASK / 验收盲区 / Out of scope 夹带），sprint-planner 手册同步加入语义对照清单——`plan-check` 只查结构，语义缺口靠 analyze。
+- Phase 2 收尾先 **converge 对照**（重读 Goal / Done when 核对交付物）再跑出口闸——命令验收不证明「做的是当初要的」。
+- 调度纪律新增**疑点即停**：上游产出与代码事实矛盾时先核实再传递，阻断错误级联（arXiv:2512.07497）。
+- 任务书模板强调**最小上下文传递**（只传必需片段）。
+
+### Added
+
+- `skills/sop-team/references/design-basis.md`：外部思想的逐条映射（MAST / spec-kit / Claude Code 社区 / MetaGPT），README 双语入口。
+
 ## [0.1.1] - 2026-12-22
 
 ### Added

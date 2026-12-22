@@ -90,6 +90,10 @@ Member handbooks ship in `agents/*.md` and are loaded by each member session via
 
 Edit the member table in `scripts/gen-patch.mjs`, run `node scripts/gen-patch.mjs`, commit.
 
+## Design basis
+
+Beyond the two sibling projects, the design absorbs public research and practice: the [MAST multi-agent failure taxonomy](https://arxiv.org/abs/2503.13657) (spec issues ≈ 41.8% → risk-tiered clarification; inter-agent misalignment → orchestrator star topology and stop-on-doubt; verification → four gates), GitHub [spec-kit](https://github.com/github/spec-kit)'s clarify / analyze / converge quality gates, Claude Code community subagent practices, and [MetaGPT](https://arxiv.org/abs/2308.00352)'s artifact-mediated communication. Full mapping: [skills/sop-team/references/design-basis.md](skills/sop-team/references/design-basis.md).
+
 ## Relation to the sibling projects
 
 | | This plugin (dsh) | [planrun](https://github.com/wangqiqi/planrun) | [code-sop-team-zcode](https://github.com/wangqiqi/code-sop-team-zcode) |

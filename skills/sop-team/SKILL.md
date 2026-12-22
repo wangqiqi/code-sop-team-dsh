@@ -120,7 +120,7 @@ Phase 5 固定带一行「环境：解释器 X · 脚本 Y · 钩子 有/无 · 
 你是「<花名> · <职业>」（角色 ID: <role-id>）。
 动手前先 load 技能 `<role-id>`——那是你的岗位手册。
 任务：<一句话目标>
-上下文（原文，勿改写）：<上游产出 / plan 片段 / diff / 需求原文>
+上下文（原文，勿改写）：<上游产出 / plan 片段 / diff / 需求原文——只传本任务必需的片段，不整文档粘贴；成员上下文越干净，产出越稳>
 产出要求：<要什么、格式、必须带 file:line 或命令输出>
 插件根：<绝对路径>；闸门解释器：<python 绝对路径>；sop_gate.py：<插件根>/bin/sop_gate.py
 宪法：遵守 <插件根>/skills/sop-gate/references/constitution.md——意图主权、信号可信、认知可审计、编辑主权。无命令输出不称通过，无 file:line 不下结论。
@@ -139,7 +139,7 @@ Phase 5 固定带一行「环境：解释器 X · 脚本 Y · 钩子 有/无 · 
 4. **复活不重启**：失败/超时成员优先用消息机制在**原上下文**续派，不推倒重起新任务。
 5. **执行权独占**：多线并行审查/验证时，构建与测试执行权归单一成员（默认 qa-engineer），其余只读——并行重验证会互杀进程、污染状态。
 6. **重验证互斥**：同一仓库同一时刻只跑一个重量级验证；复用走「同基线结果复用」（同提交+同命令+未过期），不并发重跑。
-7. **状态结论实证**：跨会话记忆/笔记/上轮结论（「已修复」「基线是 X」）只当线索，派单与决策前用 git 与代码实证。
+7. **状态结论实证**：跨会话记忆/笔记/上轮结论（「已修复」「基线是 X」）只当线索，派单与决策前用 git 与代码实证。**疑点即停**：上游产出与代码事实矛盾时先核实再传递，禁止把存疑结论顺着派给下游成员——多 agent 失败的大头正是错误级联放大，主理人是唯一的断链点。
 
 ### 降级模式
 
@@ -186,9 +186,11 @@ Phase 5 固定带一行「环境：解释器 X · 脚本 Y · 钩子 有/无 · 
 > - **零下载原则**：优先用环境既有工具与依赖验证，不重复下载安装同等组件（对方明确要求除外）。
 > - **成本护栏**：后台重活（长测 / 全量扫描 / 批量外部请求）预估要烧不少付费模型额度时，先报预估量再动手；用户抱怨成本即暂停。
 
-### Phase 0: 需求澄清（可选前置）
+### Phase 0: 需求澄清（按风险分级）
 
-需求只有一句话/多方冲突/验收写不成命令时触发：派 **product-manager** 出需求规格（谁/问题/什么算解决/时间）+ 用户故事 + **可执行验收标准** + MoSCoW + Out of scope → 缺口交用户确认（**不替用户编答案**）→ 规格原文交 Phase 1。需求已清晰 → 直接 Phase 1。
+**分级判据**（实证依据：多 agent 系统失败中「规格问题」占约四成，见 `references/design-basis.md`）：
+- **生产级**（对外功能 / 涉及数据与权限 / 多方诉求 / 检测到登录支付等敏感面）→ **必须澄清**，不得因需求"看似清晰"跳过：派 **product-manager** 出需求规格（谁/问题/什么算解决/时间）+ 用户故事 + **可执行验收标准** + MoSCoW + Out of scope → 缺口交用户确认（**不替用户编答案**）→ 规格原文交 Phase 1。
+- **试验级**（一次性脚本 / 明确的 bug 修复 / 小工具）→ 可直接 Phase 1，但验收列与 VERIFY 仍不得放松。
 
 ### Phase 1: 规划
 
@@ -198,8 +200,9 @@ Phase 5 固定带一行「环境：解释器 X · 脚本 Y · 钩子 有/无 · 
 4. 派 **sprint-planner** 直接写 plan.md（Active 区块 + SPRINT / ACTIVE / **VERIFY** / PLANNING=true）：冻结 Goal / Done when / Out of scope → 划 Theme → MECE 拆 TASK（Target · Owns · 可执行验收）→ 执行顺序 → `plan-check` 到 OK。
 5. 验收写不实（"功能正常"）→ 派 **qa-engineer** 改成可执行命令或 `manual:`，回规划师落表。
 6. 需选型 → 派 **tech-spiker** 出 `SPIKE-*` 对比表，结论交 planner 拆 TASK。
-7. 规划摘要 + plan-check 原始输出回传你 → 呈现用户，**等明确确认**。
-8. 确认后 `sop_gate.py approve`（自带前置校验：VERIFY 未设或 plan-check 未过都 BLOCK——先 `set VERIFY` 或修 plan，**不要** `--force` 绕过）。
+7. **analyze 三方对照**（生产级必做，试验级建议）：plan-check 只查结构，你（或派规划师自查）再做一次语义对照——每条 Goal 至少有一个 TASK 承接（孤儿 Goal）/ 每个 TASK 归属某 Goal（越界 TASK）/ Done when 与 TASK 验收列对得上（验收盲区）/ Out of scope 未被夹带。发现缺口退规划师补，不放行。
+8. 规划摘要 + plan-check + analyze 结论回传你 → 呈现用户，**等明确确认**。
+9. 确认后 `sop_gate.py approve`（自带前置校验：VERIFY 未设或 plan-check 未过都 BLOCK——先 `set VERIFY` 或修 plan，**不要** `--force` 绕过）。
 
 **此阶段禁止写业务代码。**
 
@@ -220,7 +223,7 @@ ACTIVE → 实现 → task-verify → 审查(若触发) → 审计复核 → CHA
 3. **审查触发**：auth/密钥/对外 API/复杂 diff → 派 **code-reviewer** 只读审查，Blocker/High 未清不 commit。**安全触发（必须）**：登录、权限、支付、上传、对外 API、儿童/隐私数据 → 加派 **security-engineer**，给 Blocker 就是 Blocker。**数据触发（必须）**：schema/迁移/批量数据 → 加派 **data-engineer**（含回滚路径）。
 4. **及时 commit**：TASK ✅ 同轮必 commit（不含 plan.md，`.dsh/sop/` 已 gitignore），message 含任务 ID：`type(scope): summary (TASK-003)`；无改动如实说明，禁止伪造空提交。**PASS 必须先于 commit 且验同一份内容——先提交后补绿视同未验证；一 commit 一意图，夹带修复拆出单独走闸。**
 5. 标 ✅ 更新 plan 后 `next-task --apply`（把下一 ACTIVE 写回 plan）。`AUTONOMOUS:true` 同会话连跑，仅**五类决策点**打断：`decision_needed`（需求/取舍）、`blocker`（闸门 BLOCK/工具缺失）、`high_risk`（不可逆/破坏性）、`goal_drift`（越出 Goal）、`release`。**TASK 切换/commit/plan/CHANGELOG 不是决策点，勿停。**连跑多 Sprint 时，每轮闭环汇报固定附「下一候选推荐排序」——方向类按推荐默认走，立项批准与扩界仍单独请示。
-6. Sprint 全 ✅ → `sop_gate.py verify`（校验全 ✅ + 跑 VERIFY 一次）；确有残项且用户明确接受才 `--force` 并写明跳过项。verify 绿后跑 `sprint-close` 归档快照并重置面板。收尾跑一次 `friction-report`（执行期每 TASK 收尾顺手 `friction-log --task <ID> --verify <结果> [--rounds N] [--rework N]`）——高摩擦（rework≥2 或 fail≥2）应立 SPIKE 而非下个 Sprint 再踩。
+6. Sprint 全 ✅ → **先 converge 对照再跑闸**：命令验收证明「测试过了」，不证明「做的是当初要的」——重读 plan 的 Goal / Done when，逐条核对交付物（对照不上就是缺口，回 Phase 1 或补 TASK）；然后 `sop_gate.py verify`（校验全 ✅ + 跑 VERIFY 一次）；确有残项且用户明确接受才 `--force` 并写明跳过项。verify 绿后跑 `sprint-close` 归档快照并重置面板。收尾跑一次 `friction-report`（执行期每 TASK 收尾顺手 `friction-log --task <ID> --verify <结果> [--rounds N] [--rework N]`）——高摩擦（rework≥2 或 fail≥2）应立 SPIKE 而非下个 Sprint 再踩。
 
 ### Phase 3: 审查（可并行于关键点）
 

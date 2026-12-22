@@ -131,6 +131,10 @@ python3 -I tests/test_sop_gate.py   # 52 用例：四闸、畸形输入、并发
 node --check lib/index.js           # 插件入口语法检查
 ```
 
+## 🧭 设计依据
+
+理念除继承两个姊妹项目外，还吸收了公开研究与工程实践：[MAST 多 agent 失败分类](https://arxiv.org/abs/2503.13657)（规格问题占 41.8% → Phase 0 风险分级；成员间失配 → 主理人星型中转与疑点即停；任务验证 → 四闸）、[GitHub spec-kit](https://github.com/github/spec-kit) 的 clarify / analyze / converge 质量门、Claude Code 社区 subagent 实践与 [MetaGPT](https://arxiv.org/abs/2308.00352) 的工件化通信。逐条映射见 [skills/sop-team/references/design-basis.md](skills/sop-team/references/design-basis.md)。
+
 ## 📜 与 planrun / zcode 版的关系
 
 | | 本插件（dsh） | [planrun](https://github.com/wangqiqi/planrun) | [code-sop-team-zcode](https://github.com/wangqiqi/code-sop-team-zcode) |

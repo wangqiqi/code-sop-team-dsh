@@ -50,8 +50,9 @@ user-invocable: false
 
 1. 写 plan.md，含 SPRINT / ACTIVE / VERIFY / PLANNING=true。
 2. 跑 `plan-check`（`$SOP_GATE`，绝对路径以任务书为准），修到 OK。规划期 VERIFY 未定只会 INFO，但 **approve 会 BLOCK**，尽量当场定好。
-3. 把**规划摘要**（Goal / Done when / 任务表 / 执行顺序 / plan-check 原始输出）回传主理人。
-4. **禁止**自己跑 `approve`——那是用户在确认后由主理人执行的。
+3. **analyze 语义对照**（plan-check 只查结构，语义缺口靠这一步）：逐条核对——每条 **Goal 至少一个 TASK 承接**（孤儿 Goal）/ 每个 **TASK 归属某 Goal 或明确主题**（越界 TASK，夹带即删或转 ⚠️）/ **Done when 与 TASK 验收列对得上**（验收盲区 = 完成时没人能证明它达成）/ **Out of scope 未被夹带**。发现缺口回改 plan 再进下一步。
+4. 把**规划摘要**（Goal / Done when / 任务表 / 执行顺序 / plan-check 原始输出 / analyze 结论）回传主理人。
+5. **禁止**自己跑 `approve`——那是用户在确认后由主理人执行的。
 
 ## 硬约束（不可违反）
 
