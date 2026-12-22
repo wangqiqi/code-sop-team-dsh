@@ -9,6 +9,7 @@
 [![Platform](https://img.shields.io/badge/platform-DeepSeek%20Harness-orange)](#-安装)
 [![Python](https://img.shields.io/badge/python-3.8%2B-3776ab?style=flat-square&logo=python&logoColor=white)](#-状态与运行要求)
 [![Tests](https://img.shields.io/badge/tests-52%20passing-3fb950?style=flat-square)](tests/test_sop_gate.py)
+[![verify](https://github.com/wangqiqi/code-sop-team-dsh/actions/workflows/verify.yml/badge.svg)](https://github.com/wangqiqi/code-sop-team-dsh/actions/workflows/verify.yml)
 
 本插件移植自 [code-sop-team-zcode](https://github.com/wangqiqi/code-sop-team-zcode)（ZCode 平台同名插件），按 DSH 的 **agent preset + skill provider** 机制重写：
 
@@ -73,13 +74,19 @@
 ```sh
 dsh plugin add github:wangqiqi/code-sop-team-dsh
 # 或固定版本：
-dsh plugin add github:wangqiqi/code-sop-team-dsh#v0.1.1
+dsh plugin add github:wangqiqi/code-sop-team-dsh#v0.2.0
 ```
 
 装完重启 profile，验证：
 
 ```sh
 dsh --dump-config | grep sopteam   # 看到 preset-sopteam 等 13 行即成功
+```
+
+**也支持从 Discover 页安装**：DSH 插件页开启实验特性 **Custom plugin indexes** → Add index source → 填入：
+
+```
+https://wangqiqi.github.io/code-sop-team-dsh/index.json
 ```
 
 本地开发安装（file 通道）：

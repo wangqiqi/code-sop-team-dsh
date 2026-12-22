@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "title": "Code SOP Team for DeepSeek Harness",
+  "plugins": [
+    {
+      "name": "code-sop-team-dsh",
+      "title": {
+        "en": "Code SOP Team",
+        "zh": "代码工程 SOP 专家团"
+      },
+      "description": {
+        "en": "A 13-role engineering SOP team for DeepSeek Harness: 12 member agent presets (@ mention or delegate) + an orchestrator skill that enforces plan approval, task verification, exit verification and the patch-loop limit.",
+        "zh": "13 人工程 SOP 专家团：12 个成员 agent preset（@ 提及或派单）+ 主理人技能，四道硬闸强制先规划、可验收、能连跑。"
+      },
+      "icon": "icons/b8ee5b6735832971.png",
+      "author": "wangqiqi",
+      "repository": {
+        "url": "https://github.com/wangqiqi/code-sop-team-dsh"
+      },
+      "metadata": {
+        "keywords": [
+          "dsh-plugin",
+          "deepseek-harness",
+          "sop",
+          "agents",
+          "skills"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1797924864,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/wangqiqi/code-sop-team-dsh",
+            "commit": "2aebe02d4571a79fd77bc4fd0a20f64c691e2823"
+          }
+        },
+        {
+          "version": "0.1.1",
+          "publishTimestamp": 1797924646,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/wangqiqi/code-sop-team-dsh",
+            "commit": "9c10b57b6813267deef7937b32f0936c110e2ce4"
+          }
+        },
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1797924013,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/wangqiqi/code-sop-team-dsh",
+            "commit": "6c8b5ed91d3813dc70adf55715dc2e56b11da69c"
+          }
+        }
+      ]
+    }
+  ],
+  "description": {
+    "en": "Curated dsh plugins by wangqiqi.",
+    "zh": "wangqiqi 维护的 dsh 插件精选。"
+  }
+}

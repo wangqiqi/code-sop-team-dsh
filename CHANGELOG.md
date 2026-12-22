@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-22
+
+### Added
+
+- CI：`.github/workflows/verify.yml`（52 用例 + 生成器幂等 + file 通道安装断言），README 加徽章。
+- **dsh Discover 索引**：`site/index.json`（官方 plugin-market generator 生成 + 双语后处理），`scripts/gen-market-index.sh` 固化再生成，`.github/workflows/site.yml` 发布到 GitHub Pages——Discover 页可直接添加索引源 `https://wangqiqi.github.io/code-sop-team-dsh/index.json`。
+- 提交到社区目录：awesome-dsh-plugin（PR #25492）、imsai-sh dsh1024store catalog（PR #1289）、walkinglabs awesome list（PR #182）。
+
 ## [0.2.0] - 2026-12-22
 
 ### Changed

@@ -25,7 +25,7 @@ Prerequisite: [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness
 ```sh
 dsh plugin add github:wangqiqi/code-sop-team-dsh
 # or pin a version:
-dsh plugin add github:wangqiqi/code-sop-team-dsh#v0.1.1
+dsh plugin add github:wangqiqi/code-sop-team-dsh#v0.2.0
 ```
 
 Restart the profile, then verify:
