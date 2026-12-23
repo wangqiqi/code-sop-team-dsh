@@ -23,7 +23,7 @@
 
 ### 公理 3 · 认知可审计
 
-- 决策落 `plan.md`（本地，gitignore）与 `.dsh/sop/`；对外可见的变化落 `CHANGELOG.md`。
+- 决策落 `plan.md`（本地，gitignore）与 `.growing/`；对外可见的变化落 `CHANGELOG.md`。
 - 项目事实沉淀在仓库内，不散落在临时对话里。
 - 谁改的、为什么改、验收证据在哪，事后能查。
 

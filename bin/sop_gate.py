@@ -5,7 +5,7 @@ sop_gate.py — 代码工程 SOP 专家团的跨平台硬约束闸门。
 
 设计目标：
   1. 零第三方依赖（仅 Python 标准库），Python 3.8+，Windows / macOS / Linux 通吃。
-  2. 不依赖目标项目已有任何目录结构。状态统一落在 <项目根>/.dsh/sop/。
+  2. 不依赖目标项目已有任何目录结构。状态统一落在 <项目根>/.growing/（跨 IDE 统一约定；旧 .dsh/sop/ 首次运行自动迁移）。
   3. 自动探测项目根：优先环境变量 SOP_PROJECT_ROOT，否则从 cwd 向上找 .git，
      找不到就用 cwd（也可用 --root 显式指定）。
   4. fail-closed：任何判定不了的情况一律返回非 0，绝不静默放行。
@@ -59,7 +59,7 @@ from typing import Dict, Iterator, List, Optional, Tuple
 # 常量
 # ---------------------------------------------------------------------------
 
-SOP_REL = Path(".dsh") / "sop"            # 状态目录（相对项目根）
+SOP_REL = Path(".growing")            # 状态目录（跨 IDE 统一约定，与 planrun 同根；旧平台目录自动迁移）
 PLAN_NAME = "plan.md"
 HOOK_REL = Path(".git") / "hooks" / "pre-commit"
 HOOK_MARK_BEGIN = "# >>> code-sop-gate >>>"
@@ -67,7 +67,7 @@ HOOK_MARK_END = "# <<< code-sop-gate <<<"
 
 META_KEYS = [
     "PLANNING", "SPRINT", "PLAN_APPROVED", "AUTONOMOUS", "SPRINT_STATUS",
-    "ACTIVE", "NEXT", "LAST_DONE", "VERIFY", "MAX_LOOPS", "RELEASE_BUMP",
+    "ACTIVE", "NEXT", "LAST_DONE", "VERIFY", "MAX_LOOPS", "RELEASE_BUMP", "CLOSE_NOTE",
 ]
 
 STATUS_ACTIVE = ("⬜", "🔧")     # 未完成
@@ -133,13 +133,13 @@ PLAN_TEMPLATE = """<!-- 代码工程 SOP 工作副本 · 由 sop_gate.py init �
 
 HOOK_BODY = """{HOOK_MARK_BEGIN}
 # 由代码工程 SOP 专家团安装：提交前强制校验闸门（plan-check + gate-check）。
-# 如本仓库未启用 SOP（无 .dsh/sop/plan.md），直接放行。
+# 如本仓库未启用 SOP（无 .growing/plan.md），直接放行。
 _SOP_PY=__SOP_PY_PATH__
 # 安装时就把「当前解释器」的绝对路径写进钩子：会话里的解释器常常
 # 不在系统 PATH 上；普通 Windows 机器更是默认没有 Python。
 # 只找 PATH 会让钩子在这些机器上软降级放行，硬闸形同虚设。
 _SOP_PY_BIN=__SOP_PY_BIN__
-if [ -f .dsh/sop/plan.md ]; then
+if [ -f .growing/plan.md ] || [ -f .dsh/sop/plan.md ]; then
   if [ ! -f "$_SOP_PY" ]; then
     echo "[sop-gate] 闸门脚本不存在: $_SOP_PY" >&2
     echo "            插件可能已移动/卸载，请重装或运行 install-hook 更新路径。" >&2
@@ -202,6 +202,48 @@ def sop_dir(root: Path) -> Path:
 
 def plan_path(root: Path) -> Path:
     return sop_dir(root) / PLAN_NAME
+
+
+LEGACY_SOP_RELS = (Path(".trae") / "sop", Path(".zcode") / "sop", Path(".dsh") / "sop")
+
+
+def _migrate_legacy_sop_dir(root: Path) -> None:
+    """旧平台状态目录（.trae/sop/ 等）首次遇到时自动搬迁到 .growing/。
+
+    跨 IDE 续接：同一项目换平台/换插件不再各存一份状态。
+    新目录已有内容（含 plan.md）→ 不迁移不覆盖；采用复制语义，原目录原样保留，确认无误后可手动删除回退。
+    SOP_NO_MIGRATE=1 可关闭。
+    """
+    if os.environ.get("SOP_NO_MIGRATE", "").strip() == "1":
+        return
+    new_dir = sop_dir(root)
+    if new_dir.exists():
+        return
+    for rel in LEGACY_SOP_RELS:
+        old_dir = root / rel
+        if not old_dir.is_dir():
+            continue
+        entries = list(old_dir.iterdir())
+        if not entries:
+            old_dir.rmdir()
+            continue
+        new_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            for item in entries:
+                target = new_dir / item.name
+                if target.exists():
+                    print(f"WARN: 迁移中断：{target} 已存在，保留源目录 {old_dir} 不动", file=sys.stderr)
+                    return
+                if item.is_dir():
+                    shutil.copytree(item, target)
+                else:
+                    shutil.copy2(item, target)
+        except OSError as e:
+            print(f"WARN: 迁移失败（源目录未动）：{e}", file=sys.stderr)
+            return
+        print(f"OK: 已把旧状态目录 {rel}/ 复制到 .growing/（原目录保留，确认无误后可手动删除）")
+        break
+
 
 
 def die(msg: str, code: int = 2) -> "NoReturn":  # type: ignore[valid-type]
@@ -331,9 +373,21 @@ def approval_valid(value: str) -> bool:
         return False
 
 
+# 文字状态 → emoji 标记（与 planrun 的 plan-parser 映射对齐，跨工具续接）
+STATUS_TEXT_MAP = {
+    "ACTIVE": "🔧", "BLOCKED": "🔧", "TODO": "⬜", "DONE": "✅",
+}
+
+
+def normalize_status_cell(cell: str) -> str:
+    """把 planrun 风格的文字状态映射为 emoji 标记；emoji 原样保留。"""
+    c = (cell or "").strip()
+    return STATUS_TEXT_MAP.get(c.upper(), c)
+
+
 def status_markers(status: str) -> List[str]:
     """返回一个状态单元格里的所有合法状态标记。多个 = 状态歧义。"""
-    return [m for m in STATUS_MARKERS if m in (status or "")]
+    return [m for m in STATUS_MARKERS if m in normalize_status_cell(status)]
 
 
 def task_structure_issues(text: str) -> List[str]:
@@ -419,7 +473,7 @@ def parse_tasks(text: str) -> List[Dict[str, str]]:
             "id": tid,
             "task": cells[1],
             "priority": cells[2],
-            "status": cells[3],
+            "status": normalize_status_cell(cells[3]),
             "acceptance": cells[4],
             "target": cells[5],
         })
@@ -559,7 +613,7 @@ def run_cmd(cmd: str, cwd: Path) -> int:
 # 命令实现
 # ---------------------------------------------------------------------------
 
-GITIGNORE_ENTRY = ".dsh/sop/"
+GITIGNORE_ENTRY = ".growing/"
 
 _SELF_REF_RE = re.compile(r"\bsop_gate\.py\b")
 
@@ -579,13 +633,14 @@ def _reject_self_reference(cmd: str, where: str) -> Optional[str]:
 def _gitignore_covers(line: str) -> bool:
     """识别用户已有的等效忽略规则，避免 init 反复追加（幂等）。
 
-    覆盖 `.dsh` / `.dsh/sop` / `.dsh/sop/`
-    / `.dsh/sop/*` / `**/.dsh/sop/` 等常见写法。
+    覆盖 `.growing` / `.growing/` / `.growing/*` / `**/.growing/`
+    等常见写法（旧平台状态目录同样识别，防重复追加）。
     """
     s = line.strip().strip("/")
-    if s in (".dsh", ".dsh/sop", ".dsh/sop/*"):
+    if s in (".growing", ".growing/*", ".dsh/sop", ".dsh/sop/*"):
         return True
-    return s.endswith("/.dsh/sop") or s.endswith("/.dsh/sop/*")
+    return (s.endswith("/.growing") or s.endswith("/.growing/*")
+            or s.endswith("/.dsh/sop") or s.endswith("/.dsh/sop/*"))
 
 
 def ensure_gitignore(root: Path) -> Tuple[bool, bool]:
@@ -729,7 +784,7 @@ def cmd_doctor(root: Path) -> int:
         # 的 os.replace 会把链接本身替换成普通文件——副本与真源从此脱钩，
         # 闸门写的永远是脱钩后的死副本。发现即 FAIL，让用户改用「真源为本文件」。
         print("FAIL plan.md 是符号链接 — 写状态会把链接替换成普通文件，与真源脱钩")
-        print("     修法: 删掉链接，把真源内容直接放进 .dsh/sop/plan.md（外部叙述稿另行维护）")
+        print("     修法: 删掉链接，把真源内容直接放进 .growing/plan.md（外部叙述稿另行维护）")
         problems.append("plan 是符号链接")
     else:
         try:
@@ -1197,7 +1252,7 @@ def cmd_task_verify(root: Path, task_id: Optional[str], evidence: Optional[str] 
                 save_evidence(root, store)
                 followup_bump(root, tid, False)
             print(f"EVIDENCE: 已记录 {tid} 验收证据 → {ev_text}")
-            print(f"PASS: {tid}（人工验收，证据已入档 .dsh/sop/evidence.json）")
+            print(f"PASS: {tid}（人工验收，证据已入档 .growing/evidence.json）")
             return 0
         store = load_evidence(root)
         have = store.get(tid, {})
@@ -1222,7 +1277,7 @@ def cmd_task_verify(root: Path, task_id: Optional[str], evidence: Optional[str] 
             return 0
         print("MANUAL-PENDING: 人工验收尚未留证 — 不视为 PASS", file=sys.stderr)
         print(f'  核对完成后执行: python sop_gate.py task-verify {tid} --evidence "<命令输出/截图路径/复核人>"', file=sys.stderr)
-        print("  证据写入 .dsh/sop/evidence.json 并长期留档。", file=sys.stderr)
+        print("  证据写入 .growing/evidence.json 并长期留档。", file=sys.stderr)
         return 3
 
     if kind == "exec" and cmd:
@@ -1684,7 +1739,7 @@ def friction_path(root: Path) -> Path:
 
 def cmd_friction_log(root: Path, task: str, rounds: int, rework: int,
                      verify: str, note: str) -> int:
-    """追加一条任务摩擦记录到 .dsh/sop/friction.jsonl（JSONL，锁内写）。"""
+    """追加一条任务摩擦记录到 .growing/friction.jsonl（JSONL，锁内写）。"""
     if not re.fullmatch(r"[A-Za-z0-9_.-]+", task or ""):
         die("task 必须是任务 ID（字母数字 . _ -），如 TASK-003")
     if rounds < 1 or rework < 0:
@@ -1834,7 +1889,7 @@ def cmd_sprint_close(root: Path) -> int:
     from datetime import datetime
     now = datetime.now()
     stamp = now.strftime("%Y%m%d-%H%M%S")
-    arch_dir = root / ".dsh/sop/archive"
+    arch_dir = sop_dir(root) / "archive"
     arch_dir.mkdir(parents=True, exist_ok=True)
     with state_lock(root):
         text = read_text(p)  # 锁内重读，防并发改写
@@ -2117,6 +2172,7 @@ def main() -> int:
         return 2
     explicit = getattr(args, "root", None) or args.root_global
     root = _detect_root(explicit)
+    _migrate_legacy_sop_dir(root)
 
     dispatch = {
         "init": lambda: cmd_init(root, args.force),

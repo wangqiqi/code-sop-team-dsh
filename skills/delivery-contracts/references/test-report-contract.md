@@ -2,7 +2,7 @@
 
 定位：verify 后汇总成**可单独发布**的 benchmark 报告。正文零业务词、零具体套件名、零仓库路径；项目值全部走 Contract。
 
-**SSOT 读取顺序**：`config/test-report.yaml` → `.dsh/sop/contracts/test-report.md` → 均无则 AskQuestion + 按下表起草。
+**SSOT 读取顺序**：`config/test-report.yaml` → `.growing/contracts/test-report.md` → 均无则 AskQuestion + 按下表起草。
 
 ## 必备字段
 

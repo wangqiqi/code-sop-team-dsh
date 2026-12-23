@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-23
+
+状态目录统一到 `.growing/`（跨 IDE 续接）：三仓从各自平台目录改为与 planrun 同根的 `.growing/`，同一项目在任何平台开工都能续接同一份 plan。
+
+### Changed
+
+- **状态目录统一为 `<项目根>/.growing/`**（原 `.dsh/sop//sop/`）：与 planrun 共用同一根目录，TRAE / ZCode / DSH 任一平台读写的都是同一份 `plan.md`。
+- **旧状态目录自动迁移**：首次运行检测到 `.trae/sop/`、`.zcode/sop/`、`.dsh/sop/` 任一旧目录且 `.growing/` 不存在时，自动复制过去（复制语义，原目录原样保留可回退；`SOP_NO_MIGRATE=1` 可关闭）。
+- `.gitignore` 条目改为 `.growing/`，等效写法识别同时覆盖旧状态目录（防重复追加）。
+- pre-commit 钩子同时检查 `.growing/plan.md` 与旧路径（老项目已装钩子不受影响）。
+
+### Added
+
+- **planrun 写法兼容**：`CLOSE_NOTE` 元数据键放行；文字状态 TODO / DONE / ACTIVE / BLOCKED 自动映射为 ⬜ / ✅ / 🔧（emoji 原样保留）。
+- 回归用例 2 条（旧目录自动迁移 / CLOSE_NOTE 与文字状态），总数 52 → 54。
+
 ## [0.3.0] - 2026-12-23
 
 跨仓相互吸收升级：吸收姊妹仓 code-sop-team-trae 与 code-sop-team-zcode 的增量能力；DSH 平台对接层（agent preset + 命名派单工具、`cordis.patch.yml`、Discover 索引）保持独立，不退化。
@@ -62,5 +78,5 @@ All notable changes to this project are documented in this file.
 
 - 13 个 agent preset：主理人 `sopteam`（12 个命名派单工具）+ 12 名成员（权限分级：7 只读 / 4 受限写 / tech-spiker 带 web）。
 - 9 个用户技能（slash skill）+ 12 份成员岗位手册（成员子会话 load），由零依赖 SkillProvider 注册。
-- 四道硬闸门 CLI `bin/sop_gate.py`（状态目录 `<项目根>/.dsh/sop/`），含 52 个回归用例。
+- 四道硬闸门 CLI `bin/sop_gate.py`（状态目录 `<项目根>/.growing/`），含 52 个回归用例。
 - `scripts/gen-patch.mjs`：成员表 → `cordis.patch.yml` 生成器（产物提交，安装端零构建）。

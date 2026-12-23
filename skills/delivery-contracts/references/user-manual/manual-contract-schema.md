@@ -5,7 +5,7 @@
 ## 落点（读取顺序）
 
 1. `config/manual.yaml`（可提交 · 适合 CI regen）
-2. `.dsh/sop/contracts/user-manual.md`（gitignore · Agent 会话友好）
+2. `.growing/contracts/user-manual.md`（gitignore · Agent 会话友好）
 3. 均无 → ask_user_question 收集缺口 · 按下文顶层面板起草
 
 ## 顶层结构

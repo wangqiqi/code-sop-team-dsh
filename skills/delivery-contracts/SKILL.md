@@ -19,7 +19,7 @@ user-invocable: true
 | **契约层** | 报告/手册**必须包含什么**才算合格 | `references/test-report-contract.md` · `references/user-manual-contract.md` |
 | **流水线层** | 报告/手册**怎么采集、解析、渲染、再生、验收** | `references/test-report/`（7 篇）· `references/user-manual/`（8 篇） |
 
-项目侧 SSOT 读取顺序（两者一致）：`config/test-report.yaml` / `config/manual.yaml`（可提交、适合 CI）→ `.dsh/sop/contracts/test-report.md` / `user-manual.md`（本地 gitignore、会话友好）→ 均无则 `ask_user_question` 收集缺口，按流水线层 schema 面板起草。
+项目侧 SSOT 读取顺序（两者一致）：`config/test-report.yaml` / `config/manual.yaml`（可提交、适合 CI）→ `.growing/contracts/test-report.md` / `user-manual.md`（本地 gitignore、会话友好）→ 均无则 `ask_user_question` 收集缺口，按流水线层 schema 面板起草。
 
 母版正文纪律：**零**业务词、零具体套件名/演示账号、零仓库路径；项目值全部走 Contract。
 
@@ -72,7 +72,7 @@ user-invocable: true
 2. **执行或复用日志** — 按 Contract `run.suites[]` 跑命令，或 `--from-logs` 解析 `run.log_dir` 已有 `*.log`
 3. **解析** — 按 `parse-sources.md` 提取 PASS/FAIL · 计数 · 墙钟 · skip 说明
 4. **渲染** — 填 `report-template.md` 结构 → 写入 `report.doc_path`；更新版本头 / sprint / commit
-5. **验收** — L1 锚点脚本 + 可选 `.dsh/sop/archive/reviews/` 摘要（非 SSOT）
+5. **验收** — L1 锚点脚本 + 可选 `.growing/archive/reviews/` 摘要（非 SSOT）
 
 运行模式：**full**（发版档/要最新数字）· **from-logs**（刚跑完 verify 省墙钟，须标注 log 时间戳）· **refresh**（仅改元数据）。再生档位与硬门禁见 `regen-gates.md`：**plan VERIFY 全绿后才准写「全部 PASS」**；分层映射见 `tiers.md`（对齐 `quality-checklists/references/test-layers.md`）。
 

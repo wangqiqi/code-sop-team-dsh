@@ -55,7 +55,7 @@ The orchestrator runs: environment preflight → card-by-card questioning (perso
 | Exit | `verify` | Sprint close requires all tasks ✅ + VERIFY exit code 0 |
 | Patch loop | `followup` | 2+ failures on one TASK ⇒ no more patches, open a `SPIKE-*` |
 
-State lives at `<project root>/.dsh/sop/` (gitignored by `init`).
+State lives at `<project root>/.growing/` (gitignored by `init`).
 
 ## The team
 

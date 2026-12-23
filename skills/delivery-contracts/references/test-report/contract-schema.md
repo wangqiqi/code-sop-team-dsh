@@ -3,7 +3,7 @@
 项目真源（优先级）：
 
 1. `config/test-report.yaml`（可提交 · 适合 CI）
-2. `.dsh/sop/contracts/test-report.md`（gitignore · Agent 会话友好）
+2. `.growing/contracts/test-report.md`（gitignore · Agent 会话友好）
 3. 均无 → ask_user_question 收集缺口 · 按下文顶层面板起草
 
 ## 顶层

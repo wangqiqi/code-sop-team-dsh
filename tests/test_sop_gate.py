@@ -45,7 +45,7 @@ class GateTest(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="sop-test-"))
         subprocess.run(["git", "init", "-q", str(self.tmp)], check=False, capture_output=True)
-        self.plan = self.tmp / ".dsh/sop/plan.md"
+        self.plan = self.tmp / ".growing/plan.md"
         self.run_gate("init")
 
     def tearDown(self):
@@ -76,7 +76,7 @@ class GateTest(unittest.TestCase):
 
     def test_01_init_idempotent_and_gitignore(self):
         gi = self.tmp / ".gitignore"
-        self.assertIn(".dsh/sop/", gi.read_text(encoding="utf-8"))
+        self.assertIn(".growing/", gi.read_text(encoding="utf-8"))
         before = gi.read_text(encoding="utf-8")
         self.run_gate("init")
         self.assertEqual(gi.read_text(encoding="utf-8"), before, "init 应幂等，不重复写 .gitignore")
@@ -128,10 +128,10 @@ class GateTest(unittest.TestCase):
         self.run_gate("task-verify", "TASK-001")
         r = self.run_gate("task-verify", "TASK-001")
         self.assertIn("FOLLOWUP-GATE", r.stderr)
-        fu = json.loads((self.tmp / ".dsh/sop/followup.json").read_text(encoding="utf-8"))
+        fu = json.loads((self.tmp / ".growing/followup.json").read_text(encoding="utf-8"))
         self.assertEqual(fu["TASK-001"], 2)
         self.run_gate("followup", "--reset")
-        self.assertNotIn("TASK-001", (self.tmp / ".dsh/sop/followup.json").read_text(encoding="utf-8"))
+        self.assertNotIn("TASK-001", (self.tmp / ".growing/followup.json").read_text(encoding="utf-8"))
 
     def test_12_timeout_protection(self):
         self.write_plan(PLAN_OK.replace("<!-- VERIFY: echo all-green -->",
@@ -203,7 +203,7 @@ class GateTest(unittest.TestCase):
     def test_17_malformed_evidence_no_crash(self):
         """BUG-6 回归：evidence.json 结构损坏不能崩溃，应 fail-closed。"""
         self.write_plan(PLAN_OK.replace("`echo ok`", "manual: 检查登录页"))
-        ev = self.tmp / ".dsh/sop/evidence.json"
+        ev = self.tmp / ".growing/evidence.json"
         for bad in ('{"TASK-001": 123}', '{"TASK-001": "abc"}', '{"TASK-001": []}', '{', '[]'):
             ev.write_text(bad, encoding="utf-8")
             r = self.run_gate("task-verify", "TASK-001")
@@ -211,7 +211,7 @@ class GateTest(unittest.TestCase):
             self.assertIn(r.returncode, (0, 3), f"畸形 evidence {bad} rc={r.returncode}")
 
     def test_18_doctor_detects_corrupt_evidence(self):
-        ev = self.tmp / ".dsh/sop/evidence.json"
+        ev = self.tmp / ".growing/evidence.json"
         ev.write_text('{"TASK-001": 123}', encoding="utf-8")
         r = self.run_gate("doctor")
         self.assertIn("损坏", r.stdout, "doctor 应报出损坏的证据文件")
@@ -305,7 +305,7 @@ class GateTest(unittest.TestCase):
         self.write_plan(self._approved_plan().replace("`echo ok`", "manual: 检查页面"))
         r = self.run_gate("task-verify", "TASK-001", "--evidence", "   ")
         self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
-        ev = self.tmp / ".dsh/sop/evidence.json"
+        ev = self.tmp / ".growing/evidence.json"
         self.assertFalse(ev.exists(), "空白证据不应写入 evidence.json")
 
     def test_28_duplicate_task_ids_fail_closed(self):
@@ -367,11 +367,11 @@ class GateTest(unittest.TestCase):
         self.assertIn("SOP_PROJECT_ROOT", r2.stderr)
 
     def test_33_gitignore_glob_is_idempotent(self):
-        """用户已有 .dsh/sop/* 时 init 不应重复追加。"""
+        """用户已有 .growing/* 时 init 不应重复追加。"""
         gi = self.tmp / ".gitignore"
-        gi.write_text(".dsh/sop/*\n", encoding="utf-8")
+        gi.write_text(".growing/*\n", encoding="utf-8")
         self.run_gate("init")
-        self.assertEqual(gi.read_text(encoding="utf-8").count(".dsh/sop/"), 1)
+        self.assertEqual(gi.read_text(encoding="utf-8").count(".growing/"), 1)
 
     def test_34_plan_path_is_directory_no_traceback(self):
         """plan.md 被误建成目录时不能崩溃，闸门 fail-closed。"""
@@ -391,7 +391,7 @@ class GateTest(unittest.TestCase):
 
     def test_36_negative_followup_clamped(self):
         """负的失败计数不能污染 followup 视图。"""
-        (self.tmp / ".dsh/sop/followup.json").write_text(
+        (self.tmp / ".growing/followup.json").write_text(
             '{"TASK-001": -5}', encoding="utf-8")
         r = self.run_gate("followup")
         self.assertNotIn("-5", r.stdout)
@@ -401,7 +401,7 @@ class GateTest(unittest.TestCase):
         """状态锁用后清理；残留锁在超时后 fail-closed 而不是硬等。"""
         self.write_plan(self._approved_plan())
         self.assertEqual(self.run_gate("task-verify", "TASK-001").returncode, 0)
-        lock = self.tmp / ".dsh/sop/.lock"
+        lock = self.tmp / ".growing/.lock"
         self.assertFalse(lock.exists(), "状态锁必须释放，不能留下死锁")
         # 放一个「刚创建」的锁，模拟另一进程正在写 → 应在等待后 BLOCK
         lock.mkdir()
@@ -523,7 +523,7 @@ class GateTest(unittest.TestCase):
         self.write_plan(PLAN_OK)
         self.run_gate("approve", check=True)
         self.mark_done()
-        lock = self.tmp / ".dsh/sop/verify.lock"
+        lock = self.tmp / ".growing/verify.lock"
         lock.mkdir(parents=True, exist_ok=True)
         (lock / "owner.json").write_text(
             json.dumps({"pid": os.getpid(), "ts": time.time()}), encoding="utf-8")
@@ -548,7 +548,7 @@ class GateTest(unittest.TestCase):
         self.write_plan(PLAN_OK)
         self.run_gate("approve", check=True)
         self.mark_done()
-        lock = self.tmp / ".dsh/sop/verify.lock"
+        lock = self.tmp / ".growing/verify.lock"
         lock.mkdir(parents=True, exist_ok=True)
         # 超出 pid_max 的 pid 必然不存在 = 崩溃残留
         (lock / "owner.json").write_text(
@@ -575,7 +575,7 @@ class GateTest(unittest.TestCase):
         r = self.run_gate("sprint-close")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("CLOSED", r.stdout)
-        arch = list((self.tmp / ".dsh/sop/archive").glob("*.md"))
+        arch = list((self.tmp / ".growing/archive").glob("*.md"))
         self.assertEqual(len(arch), 1)
         self.assertIn("TASK-001", arch[0].read_text(encoding="utf-8"))
         reset = self.plan.read_text(encoding="utf-8")
@@ -587,6 +587,33 @@ class GateTest(unittest.TestCase):
         r2 = self.run_gate("sprint-close")
         self.assertEqual(r2.returncode, 1)
         self.assertIn("未完成", r2.stdout + r2.stderr)
+
+
+    # ---- .growing 统一与跨工具兼容 ----
+
+    def test_53_legacy_state_dir_auto_migrates(self):
+        # 旧平台状态目录首次运行自动搬迁到 .growing/（跨 IDE 续接），原目录保留可回退
+        shutil.rmtree(self.tmp / ".growing", ignore_errors=True)
+        old_dir = self.tmp / ".dsh/sop"
+        old_dir.mkdir(parents=True)
+        (old_dir / "plan.md").write_text("# Plan\n旧面板\n", encoding="utf-8")
+        r = self.run_gate("status")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue((self.tmp / ".growing/plan.md").is_file(), "应已迁移 plan.md 到 .growing/")
+        self.assertTrue((old_dir / "plan.md").is_file(), "原目录应原样保留（复制语义，可回退）")
+
+    def test_54_close_note_key_and_text_status(self):
+        # CLOSE_NOTE（planrun 键）可写；planrun 风格文字状态 DONE 映射为 ✅
+        r = self.run_gate("set", "CLOSE_NOTE", "收口说明")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        plan = (self.tmp / ".growing/plan.md").read_text(encoding="utf-8")
+        self.assertIn("CLOSE_NOTE: 收口说明", plan)
+        self.plan.write_text(
+            self.plan.read_text(encoding="utf-8").replace("| ⬜ |", "| DONE |"),
+            encoding="utf-8",
+        )
+        r = self.run_gate("next-task")
+        self.assertNotIn("TASK-001", r.stdout, "DONE 文字状态应视为已完成")
 
 
 if __name__ == "__main__":

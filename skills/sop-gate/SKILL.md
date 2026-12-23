@@ -13,7 +13,7 @@ user-invocable: true
 
 ## 状态存放（跨平台关键）
 
-- 状态目录：`<项目根>/.dsh/sop/`，主文件 `plan.md`
+- 状态目录：`<项目根>/.growing/`，主文件 `plan.md`
 - 项目根自动探测：`--root` > 环境变量 `SOP_PROJECT_ROOT` > 向上找 `.git` > 当前目录
 - 与具体 IDE 无关；同一套脚本随插件走，换机器照样用
 
@@ -55,7 +55,7 @@ VERIFY 回退探测会用**当前解释器名**（避免只有 python3 的机器
 
 | 命令 | 用途 | 成功 |
 |------|------|------|
-| `init [--force]` | 生成 plan.md 工作副本，并自动把 `.dsh/sop/` 补进 `.gitignore`（幂等） | 0 |
+| `init [--force]` | 生成 plan.md 工作副本，并自动把 `.growing/` 补进 `.gitignore`（幂等） | 0 |
 | `status` | 打印闸门状态 | 0 |
 | `doctor` | **环境与链路自检**：Python/脚本/skill/项目根/plan 解析/批准格式/证据/状态锁/gitignore/钩子及其内嵌脚本与解释器路径/测试套件一次查完 | 0 就绪，1 有阻塞 |
 | `gate-check` | **run 硬闸门**：PLANNING / PLAN_APPROVED（必须是真实日期）校验 | 0 放行，1 BLOCK |
@@ -67,7 +67,7 @@ VERIFY 回退探测会用**当前解释器名**（避免只有 python3 的机器
 | `approve [--force]` | 用户确认后写入 PLAN_APPROVED、置 PLANNING=false；**前置校验 VERIFY + plan-check** | 0 或 1 BLOCK |
 | `set KEY VALUE` | 设元数据（PLANNING/SPRINT/ACTIVE/NEXT/VERIFY/RELEASE_BUMP…）；拒绝注释定界符，并按键校验值（批准日期/布尔/计数/任务 ID/bump 档位） | 0 或 2 |
 | `release-check [--bump patch\|minor\|major]` | **发版前置预检**：最新 semver tag → next_version（`--bump` > plan `RELEASE_BUMP` > patch）、CHANGELOG `[Unreleased]`、plan 残项；不替代 `verify` 出口闸 | 0 ready，1 NOT-READY |
-| `friction-log --task ID --verify pass\|fail\|manual [--rounds N] [--rework N] [--note "…"]` | 逐 TASK 记摩擦数据（轮次/返工/验收结果），追加到 `.dsh/sop/friction.jsonl` | 0 |
+| `friction-log --task ID --verify pass\|fail\|manual [--rounds N] [--rework N] [--note "…"]` | 逐 TASK 记摩擦数据（轮次/返工/验收结果），追加到 `.growing/friction.jsonl` | 0 |
 | `friction-report` | 汇总摩擦：verify 通过率 / 平均轮次 / 返工 TOP / followup 联动 / 高摩擦任务建议立 SPIKE | 0 |
 | `install-hook` | 可选：装 git pre-commit，提交前强制 **plan-check + gate-check**；**内嵌当前解释器绝对路径**（不依赖 PATH，适配 DSH 会话解释器） | 0 |
 | `uninstall-hook` | 卸载 git pre-commit | 0 |
@@ -109,7 +109,7 @@ Markdown 表格里 `|` 会拆列。验收命令含管道符时，写 `\|` 转义
 
 ### 状态文件不入库
 
-`.dsh/sop/` 是本地执行面板（plan / 验收证据 / 补丁计数），`init` 会自动写进 `.gitignore`。它一旦被提交，多会话与多团员就会互相覆盖 plan，证据里的复核人与截图路径也会进仓库。`doctor` 会检查是否已跟踪；若历史上已跟踪，按提示执行 `git rm --cached -r .dsh/sop/`。
+`.growing/` 是本地执行面板（plan / 验收证据 / 补丁计数），`init` 会自动写进 `.gitignore`。它一旦被提交，多会话与多团员就会互相覆盖 plan，证据里的复核人与截图路径也会进仓库。`doctor` 会检查是否已跟踪；若历史上已跟踪，按提示执行 `git rm --cached -r .growing/`。
 
 ### verify 的回退探测（不是放水）
 
@@ -130,7 +130,7 @@ Markdown 表格里 `|` 会拆列。验收命令含管道符时，写 `\|` 转义
 
 「能跑」不等于「测到了」：定向命令的 **0 命中守卫 / 反转断言 / 先重建再验证 / 满载口径 / 禁自引用**五条有效性守卫见 `references/gate-semantics.md`「验收命令有效性守卫」——全部来自真实带病发版与炸闸事故，规划期就要满足。
 
-证据存放在 `<项目根>/.dsh/sop/evidence.json`，记录任务、证据正文、时间戳与原始验收要求，可随时复核。
+证据存放在 `<项目根>/.growing/evidence.json`，记录任务、证据正文、时间戳与原始验收要求，可随时复核。
 
 ### 验收命令的跨平台写法（易踩坑）
 

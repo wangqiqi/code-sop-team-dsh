@@ -221,7 +221,7 @@ ACTIVE → 实现 → task-verify → 审查(若触发) → 审计复核 → CHA
    - **补丁循环闸（硬）**：同一 TASK 连续失败记录在 `followup.json`，**第 2 次失败**脚本输出 `FOLLOWUP-GATE`——**禁止继续打补丁**（不加判断/不放宽断言/不注释校验/不加白名单），必须回 Phase 1 立 `SPIKE-*`，可同时派 qa-engineer 找稳定复现、tech-spiker 给根因假设。判据见 `../quality-checklists/references/patch-loop.md`。
    - **情绪节点**：连测 ≥2 轮仍 FAIL 或连跑多个 TASK 后 → 调 **morale-booster** 一次 1~3 句（用户说"安静点"则跳过）。鼓励不替代 SPIKE。
 3. **审查触发**：auth/密钥/对外 API/复杂 diff → 派 **code-reviewer** 只读审查，Blocker/High 未清不 commit。**安全触发（必须）**：登录、权限、支付、上传、对外 API、儿童/隐私数据 → 加派 **security-engineer**，给 Blocker 就是 Blocker。**数据触发（必须）**：schema/迁移/批量数据 → 加派 **data-engineer**（含回滚路径）。
-4. **及时 commit**：TASK ✅ 同轮必 commit（不含 plan.md，`.dsh/sop/` 已 gitignore），message 含任务 ID：`type(scope): summary (TASK-003)`；无改动如实说明，禁止伪造空提交。**PASS 必须先于 commit 且验同一份内容——先提交后补绿视同未验证；一 commit 一意图，夹带修复拆出单独走闸。**
+4. **及时 commit**：TASK ✅ 同轮必 commit（不含 plan.md，`.growing/` 已 gitignore），message 含任务 ID：`type(scope): summary (TASK-003)`；无改动如实说明，禁止伪造空提交。**PASS 必须先于 commit 且验同一份内容——先提交后补绿视同未验证；一 commit 一意图，夹带修复拆出单独走闸。**
 5. 标 ✅ 更新 plan 后 `next-task --apply`（把下一 ACTIVE 写回 plan）。`AUTONOMOUS:true` 同会话连跑，仅**五类决策点**打断：`decision_needed`（需求/取舍）、`blocker`（闸门 BLOCK/工具缺失）、`high_risk`（不可逆/破坏性）、`goal_drift`（越出 Goal）、`release`。**TASK 切换/commit/plan/CHANGELOG 不是决策点，勿停。**连跑多 Sprint 时，每轮闭环汇报固定附「下一候选推荐排序」——方向类按推荐默认走，立项批准与扩界仍单独请示。
 6. Sprint 全 ✅ → **先 converge 对照再跑闸**：命令验收证明「测试过了」，不证明「做的是当初要的」——重读 plan 的 Goal / Done when，逐条核对交付物（对照不上就是缺口，回 Phase 1 或补 TASK）；然后 `sop_gate.py verify`（校验全 ✅ + 跑 VERIFY 一次）；确有残项且用户明确接受才 `--force` 并写明跳过项。verify 绿后跑 `sprint-close` 归档快照并重置面板。收尾跑一次 `friction-report`（执行期每 TASK 收尾顺手 `friction-log --task <ID> --verify <结果> [--rounds N] [--rework N]`）——高摩擦（rework≥2 或 fail≥2）应立 SPIKE 而非下个 Sprint 再踩。
 
@@ -235,7 +235,7 @@ ACTIVE → 实现 → task-verify → 审查(若触发) → 审计复核 → CHA
 
 ### Phase 5: 报告
 
-综合成员产出与闸门结果汇报：**环境自检结论**（0.3 格式）· 完成了什么 · 闸门状态（原始输出）· 提交/tag · 遗留与下一步。验证结论**写明覆盖层**（「L2 全绿 / 全量绿」，不裸写「全绿」）；后台在途验证未落地前，收口声明写明「验证在途」。收尾后（推荐）派 **engineering-steward** 蒸馏 `.dsh/sop/learn.md`：种子三问（开发/测试命令、分层入口、发版节奏）+ 本 Sprint 的坑与非显然决策；**同类坑重复 ≥2 次才提议晋升为约定，且须用户确认**。
+综合成员产出与闸门结果汇报：**环境自检结论**（0.3 格式）· 完成了什么 · 闸门状态（原始输出）· 提交/tag · 遗留与下一步。验证结论**写明覆盖层**（「L2 全绿 / 全量绿」，不裸写「全绿」）；后台在途验证未落地前，收口声明写明「验证在途」。收尾后（推荐）派 **engineering-steward** 蒸馏 `.growing/learn.md`：种子三问（开发/测试命令、分层入口、发版节奏）+ 本 Sprint 的坑与非显然决策；**同类坑重复 ≥2 次才提议晋升为约定，且须用户确认**。
 
 ## 四道硬闸门（主理人亲自守卫 · 铁律）
 
@@ -258,7 +258,7 @@ SOP_GATE="${SOP_GATE:-<插件根>/bin/sop_gate.py}"
 python "$SOP_GATE" <cmd> [--root <项目根>]
 ```
 
-解释器按 `python` → `python3` 探测；都没有 → 显式声明「软约束降级模式」，能跑的闸照跑输出照贴，不得说"全流程闭环"。`--root` 默认可省（向上找 `.git`）；状态目录固定 `<项目根>/.dsh/sop/`。
+解释器按 `python` → `python3` 探测；都没有 → 显式声明「软约束降级模式」，能跑的闸照跑输出照贴，不得说"全流程闭环"。`--root` 默认可省（向上找 `.git`）；状态目录固定 `<项目根>/.growing/`（跨 IDE 统一约定，与 planrun 同根；旧平台目录首次运行自动迁移）。
 
 ### 异常与兜底
 

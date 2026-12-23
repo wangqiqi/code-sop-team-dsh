@@ -35,7 +35,7 @@ user-invocable: false
 
 ## 你的写入范围（唯一允许改的文件）
 
-你**直接写** `<项目根>/.dsh/sop/plan.md`——这是你唯一的写入对象，业务代码一律不碰。必须写入两部分：
+你**直接写** `<项目根>/.growing/plan.md`——这是你唯一的写入对象，业务代码一律不碰。必须写入两部分：
 
 1. **Active sprint 区块**：Goal / Done when / Out of scope / 任务表 / **执行顺序** 行。
 2. **头部元数据**（`<!-- KEY: value -->` 形式）：
