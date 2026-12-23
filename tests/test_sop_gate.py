@@ -445,7 +445,7 @@ class GateTest(unittest.TestCase):
         body = (self.tmp / ".git/hooks/pre-commit").read_text(encoding="utf-8")
         self.assertIn("_SOP_PY_BIN='", body)
         self.assertIn("$_SOP_PY_BIN", body)
-        self.assertIn(Path(sys.executable).name, body, "应嵌入当前解释器（ZCode 会话解释器）")
+        self.assertIn(Path(sys.executable).name, body, "应嵌入当前解释器（DSH 会话解释器）")
 
     def test_42_doctor_detects_stale_hook(self):
         """钩子内嵌路径失效时 doctor 必须 FAIL：不能「报 OK 但钩子已软降级」。"""

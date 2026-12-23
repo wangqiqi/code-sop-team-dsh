@@ -152,7 +152,7 @@ if [ -f .dsh/sop/plan.md ]; then
   elif command -v python >/dev/null 2>&1; then
     _PY=python
   else
-    echo "[sop-gate] 未找到 python（含 ZCode 会话解释器），硬闸门软降级放行" >&2
+    echo "[sop-gate] 未找到 python（含 DSH 会话解释器），硬闸门软降级放行" >&2
     echo "            重装钩子可重新定位解释器；或显式设 SOP_GATE_PY 后修改本钩子。" >&2
     exit 0
   fi
@@ -697,6 +697,7 @@ def cmd_doctor(root: Path) -> int:
     for s in (
         "sop-team", "sop-gate", "quality-checklists", "delivery-contracts", "release-ops",
         "stack-conventions", "product-spec", "architecture-design", "ux-design",
+        "week", "disk", "code-stats-viz",
     ):
         sk = exp_root / "skills" / s / "SKILL.md"
         if sk.exists():

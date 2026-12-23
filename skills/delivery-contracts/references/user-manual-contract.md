@@ -2,7 +2,7 @@
 
 定位：生成**可单独发布**的操作手册——故事线 + 实机截图 + 可选 Mermaid 示意图。正文零业务词、零演示账号、零仓库路径。
 
-**SSOT 读取顺序**：`config/manual.yaml` → `learn/user-manual.md` → 均无则 AskQuestion + 按下表起草。禁止在 contract 写真实人名。
+**SSOT 读取顺序**：`config/manual.yaml` → `.dsh/sop/contracts/user-manual.md` → 均无则 AskQuestion + 按下表起草。禁止在 contract 写真实人名。
 
 ## 必备字段
 

@@ -14,7 +14,7 @@
 本插件移植自 [code-sop-team-zcode](https://github.com/wangqiqi/code-sop-team-zcode)（ZCode 平台同名插件），按 DSH 的 **agent preset + skill provider** 机制重写：
 
 - **13 个人格（agent preset）** —— 新会话切换人格，或派单后 `@` 子代理继续聊；
-- **9 个技能（slash skill）** —— `/sop-team` 起会、`/sop-gate` 守闸；
+- **12 个技能（slash skill）** —— `/sop-team` 起会、`/sop-gate` 守闸；
 - **12 个命名派单工具** —— 主理人一键调团员，权限分级（只读 / 受限写）；
 - **四道硬闸门** —— 零依赖 Python CLI（`bin/sop_gate.py`），**退出码是唯一判据**。
 
@@ -51,7 +51,7 @@
 | `sopteam-morale-booster` | 古小励 · 程序员鼓励师 | 仅情绪节点 | 只读 |
 | `sopteam-engineering-steward` | 舒井然 · 工程事务官 | 环境核对、文档草稿 | 草稿可写 |
 
-## 🔧 技能清单（9 个 slash skill）
+## 🔧 技能清单（12 个 slash skill）
 
 | skill | 一句话 |
 |---|---|
@@ -63,7 +63,10 @@
 | `/stack-conventions` | 各语言框架编码约定与完成判据 |
 | `/ux-design` | 信息架构、六态设计、可用性走查 |
 | `/release-ops` | Git 纪律、发版四选一、部署手册 |
-| `/delivery-contracts` | 交付七维验收、测试报告与使用说明书契约 |
+| `/delivery-contracts` | 交付七维验收、测试报告与使用说明书契约；**流水线层**：报告五段与说明书六段流水线（再生门禁 + 读者测试） |
+| `/week` | 扫描工作区各仓 CHANGELOG，按自然周归纳周报 → `.dsh/reports/week-report/` |
+| `/disk` | 磁盘占用快照与两次对比 → `.dsh/reports/disk-snapshots/` |
+| `/code-stats-viz` | 代码行数/语言分布/提交热力图交互式 HTML → `.dsh/reports/code-stats/` |
 
 另有 12 份**成员岗位手册**（`agents/*.md`）随包内置：成员子会话动手前先 load 同名技能读手册。
 
@@ -122,7 +125,7 @@ dsh plugin add file:///path/to/code-sop-team-dsh
 ├── package.json          # dsh.bundle.patch → ./cordis.patch.yml（安装入口）
 ├── cordis.patch.yml      # 生成物：技能挂载 + 13 个 agent preset
 ├── lib/index.js          # SkillProvider（零依赖纯 ESM，注册 21 份 markdown）
-├── skills/               # 9 个用户技能（slash 可调）
+├── skills/               # 12 个用户技能（slash 可调）
 ├── agents/               # 12 份成员岗位手册（成员子会话 load）
 ├── bin/sop_gate.py       # 四闸 CLI（Python 标准库，零第三方依赖）
 ├── tests/test_sop_gate.py# 52 个回归用例（unittest，零依赖）

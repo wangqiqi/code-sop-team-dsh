@@ -1,6 +1,6 @@
 # 设计依据（Design Basis）
 
-本插件的理念除继承 code-sop-team-zcode 与 planrun 两个姊妹项目外，还吸收了公开的多 agent 研究与工程实践。此文档记录「哪个思想 → 落在哪」，便于校对与演进。
+本插件的理念除继承 code-sop-team-zcode、code-sop-team-trae 两个姊妹移植版及 planrun 外，还吸收了公开的多 agent 研究与工程实践。此文档记录「哪个思想 → 落在哪」，便于校对与演进。
 
 ## 实证研究
 

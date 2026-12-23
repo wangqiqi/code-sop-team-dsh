@@ -101,7 +101,7 @@ Beyond the two sibling projects, the design absorbs public research and practice
 | | This plugin (dsh) | [planrun](https://github.com/wangqiqi/planrun) | [code-sop-team-zcode](https://github.com/wangqiqi/code-sop-team-zcode) |
 |---|---|---|---|
 | Platform | DeepSeek Harness | DeepSeek Harness | ZCode |
-| Shape | 13 agent presets + 9 skills | 28 workflow skills + hooks | 12 subagents + 9 skills |
+| Shape | 13 agent presets + 12 skills | 28 workflow skills + hooks | 12 subagents + 12 skills |
 | Focus | Multi-expert team, on-demand | Single-session sprint discipline | Same team (ZCode edition) |
 
 Complementary, not competing: skill names do not collide, so this plugin and planrun can coexist in one DSH profile.

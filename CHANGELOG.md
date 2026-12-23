@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-23
+
+跨仓相互吸收升级：吸收姊妹仓 code-sop-team-trae 与 code-sop-team-zcode 的增量能力；DSH 平台对接层（agent preset + 命名派单工具、`cordis.patch.yml`、Discover 索引）保持独立，不退化。
+
+### Added
+
+- **交付流水线两层升级**（吸收自 trae 2.9.0）：`delivery-contracts` 由契约层升级为「契约 + 流水线」两层——测试报告五段流水线（`references/test-report/` 7 篇）与使用说明书六段流水线（`references/user-manual/` 8 篇），含再生门禁与读者测试。
+- **数据工具技能 ×3**（吸收自 trae，源自 planrun，纯标准库脚本，报告落 `.dsh/reports/`）：
+  - `week` — 扫描工作区各仓 CHANGELOG，按自然周归纳周报
+  - `disk` — 磁盘占用快照与两次对比
+  - `code-stats-viz` — 代码行数/语言分布/提交热力图交互式 HTML
+- `scripts/verify-plugin.sh` — 打包前结构校验（清单/技能/手册/闸门语法/跨平台残留/回归测试/preflight）。
+- `bin/sop_gate.py` doctor 已知技能表加入 week / disk / code-stats-viz。
+
+### Fixed
+
+- `bin/sop_gate.py` 钩子文案与测试断言中残留的「ZCode 会话解释器」字样修正为「DSH 会话解释器」（移植遗漏，由新增的跨平台残留检查发现）。
+
 ## [0.2.1] - 2026-12-22
 
 ### Added
