@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "代码工程 SOP 专家团",
+    "description": "13 人工程 SOP 团队：主理人 + 12 个成员 agent preset，覆盖需求澄清、架构、Sprint 规划、四道硬闸执行、审查、QA、安全与发版。加载 sop-team 技能或选择「SOP 团队主理人」preset 即可开会；主理人经命名 subagent 工具派单。成员只读或受限写入。闸门脚本需 Python 3.8 及以上。"
+  }
+}

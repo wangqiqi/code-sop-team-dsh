@@ -11,12 +11,12 @@
     - id: 'sopteam-skills'
       name: './lib/index.js'
 
-# Enable the agent preset registry (base disables it; web-app/headless re-enable).
-# Keeps this bundle self-contained on profiles that ship neither of those.
-- insert:
-    - id: 'agent-preset-registry'
-      name: '@deepseek-ai/dsh-agent-preset-registry'
-      disabled: false
+# Re-enable the agent preset registry row that base ships disabled, by id.
+# An id-targeted patch replaces only the fields it supplies, so each mode
+# bundle's config (web-app's `default: standard`, for example) is kept.
+# Keeps this bundle self-contained on profiles that ship neither web-app nor headless.
+- id: 'agent-preset-registry'
+  disabled: false
 
 # Master preset — orchestrator with the 12 named delegation tools.
 - insert:

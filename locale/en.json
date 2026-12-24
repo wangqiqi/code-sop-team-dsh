@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Code SOP team",
+    "description": "A 13-role engineering SOP team: a master orchestrator plus 12 member agent presets covering requirement framing, architecture, sprint planning, execution under four hard gates, review, QA, security, and release. Load the sop-team skill or pick the SOP team preset to start; the orchestrator delegates through named subagent tools. Members are read-only or restricted writers. The gate script requires Python 3.8 or newer."
+  }
+}

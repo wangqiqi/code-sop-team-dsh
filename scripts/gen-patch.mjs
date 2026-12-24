@@ -276,14 +276,27 @@ function emitSection(rows) {
   return ['- insert:', ...emitValue(rows, 4)].join('\n')
 }
 
+/**
+ * Render one id-targeted patch (no `insert`): the Loader replaces only the
+ * supplied fields of the existing row, so a mode bundle's `config` (web-app's
+ * `default: standard`, for example) survives. Inserting a second row with the
+ * same id would replace the row wholesale and drop that config.
+ */
+function emitPatch(patch) {
+  return emitValue([patch], 0).join('\n')
+}
+
 const sections = [
   {
     header: 'Mount the bundled skill provider (skills/ + agents/ markdown).',
     rows: [{ id: 'sopteam-skills', name: './lib/index.js' }],
   },
   {
-    header: 'Enable the agent preset registry (base disables it; web-app/headless re-enable).\n# Keeps this bundle self-contained on profiles that ship neither of those.',
-    rows: [{ id: 'agent-preset-registry', name: '@deepseek-ai/dsh-agent-preset-registry', disabled: false }],
+    header: 'Re-enable the agent preset registry row that base ships disabled, by id.\n'
+      + '# An id-targeted patch replaces only the fields it supplies, so each mode\n'
+      + '# bundle\'s config (web-app\'s `default: standard`, for example) is kept.\n'
+      + '# Keeps this bundle self-contained on profiles that ship neither web-app nor headless.',
+    patch: { id: 'agent-preset-registry', disabled: false },
   },
   { header: 'Master preset — orchestrator with the 12 named delegation tools.', rows: [masterPreset()] },
   ...MEMBERS.map(m => ({ header: `Member preset — ${m.name}（${m.id}）.`, rows: [memberPreset(m)] })),
@@ -298,7 +311,7 @@ const doc = [
   '# (or pin `#<tag>`). The `./lib/index.js` row resolves beside this file,',
   '# so the git channel needs no npm registry lookup and no build step.',
   '',
-  ...sections.flatMap(s => [`# ${s.header}`, emitSection(s.rows), '']),
+  ...sections.flatMap(s => [`# ${s.header}`, s.patch ? emitPatch(s.patch) : emitSection(s.rows), '']),
 ].join('\n')
 
 process.stdout.write(doc)

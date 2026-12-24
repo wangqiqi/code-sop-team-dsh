@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-24
+
+### Fixed
+
+- **`cordis.patch.yml`：`agent-preset-registry` 的再启用从「insert 同 id 重复行」改为 id 定向补丁**（`- id: agent-preset-registry / disabled: false`）。旧写法在 web profile 上会把 web-app 层设置的 `config: { default: standard }` 整体替换为无 config 的重复行，导致未显式选择 preset 的新会话报 `agent-preset/no-default`；id 定向补丁只替换所给字段，各模式层的 config 原样保留。已用真实 loader 补丁算法对 base+web-app、base+headless、base-only 三种组合模拟验证。
+
+### Added
+
+- 声明 `engines.dsh`（`^0.4.0-alpha.1`）：本包用到的 API（skill provider 注册、agent-preset 配置结构、`!!js` 补丁方言）按当前运行版本验证；此前无声明时任意版本均会加载，存在兼容风险。
+- `locale/en.json` 与 `locale/zh.json` 显示元数据（`meta.title` / `meta.description`），插件页不再回退到 package.json 的长英文描述。按规范未提供 `meta.detail`（无特性图），详情页回退到 README。
+
+### Changed
+
+- 版本 0.4.0 → 0.4.1；README 的 DSH 版本前置从「≥ 0.2」更新为与 `engines.dsh` 一致。
+
 ## [0.4.0] - 2026-12-23
 
 状态目录统一到 `.growing/`（跨 IDE 续接）：三仓从各自平台目录改为与 planrun 同根的 `.growing/`，同一项目在任何平台开工都能续接同一份 plan。

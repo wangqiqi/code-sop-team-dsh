@@ -20,12 +20,12 @@ No build step, no runtime dependencies: `dsh plugin add` and you are done.
 
 ## Install
 
-Prerequisite: [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (≥ 0.2) and Python 3.8+ (gate interpreter).
+Prerequisite: [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (≥ 0.4.0-alpha.1, see `engines.dsh`) and Python 3.8+ (gate interpreter).
 
 ```sh
 dsh plugin add github:wangqiqi/code-sop-team-dsh
 # or pin a version:
-dsh plugin add github:wangqiqi/code-sop-team-dsh#v0.2.1
+dsh plugin add github:wangqiqi/code-sop-team-dsh#v0.4.1
 ```
 
 Restart the profile, then verify:

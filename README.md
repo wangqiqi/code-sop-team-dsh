@@ -72,12 +72,12 @@
 
 ## 📦 安装
 
-前置：[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（≥ 0.2）+ Python 3.8+（闸门解释器）。
+前置：[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（≥ 0.4.0-alpha.1，见 `engines.dsh`）+ Python 3.8+（闸门解释器）。
 
 ```sh
 dsh plugin add github:wangqiqi/code-sop-team-dsh
 # 或固定版本：
-dsh plugin add github:wangqiqi/code-sop-team-dsh#v0.2.0
+dsh plugin add github:wangqiqi/code-sop-team-dsh#v0.4.1
 ```
 
 装完重启 profile，验证：

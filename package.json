@@ -1,7 +1,7 @@
 {
   "name": "code-sop-team-dsh",
   "description": "A 13-role engineering SOP team for DeepSeek Harness: 12 member agent presets (@ mention or delegate) + an orchestrator skill that enforces plan approval, task verification, exit verification and the patch-loop limit.",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "type": "module",
   "main": "lib/index.js",
   "icon": "icon.png",
@@ -11,9 +11,13 @@
     "agents",
     "bin",
     "cordis.patch.yml",
+    "locale/*.json",
     "icon.png"
   ],
   "license": "MIT",
+  "engines": {
+    "dsh": "^0.4.0-alpha.1"
+  },
   "author": {
     "name": "wangqiqi",
     "url": "https://github.com/wangqiqi"
