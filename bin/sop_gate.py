@@ -483,10 +483,14 @@ def parse_tasks(text: str) -> List[Dict[str, str]]:
 
 
 def execution_order(text: str) -> List[str]:
-    """解析 **执行顺序**: `TASK-001` → `TASK-002` 行。"""
+    """解析 **执行顺序**: `TASK-001` → `TASK-002` 行。
+
+    段串形态（2026-12-24 根治①补全 · 与 parse_tasks 同构）：枚举前缀 + 字母数字段串——
+    承 loquos 仓 TASK-pNNN-tN 惯例（含活跃 ⬜ 任务的 sprint 不再误报「缺执行顺序行」）。
+    """
     for line in text.splitlines():
         if re.search(r"\*\*(执行顺序|Order)\*\*", line):
-            return re.findall(r"`([A-Z]+-\d+)`", line)
+            return re.findall(r"`((?:TASK|SPIKE|REV|DOC)-[A-Za-z0-9][A-Za-z0-9_.-]*)`", line)
     return []
 
 
