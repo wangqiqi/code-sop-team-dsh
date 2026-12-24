@@ -450,7 +450,9 @@ def _split_md_row(line: str) -> List[str]:
 def parse_tasks(text: str) -> List[Dict[str, str]]:
     """解析 Markdown 任务表：| ID | Task | Priority | Status | Acceptance | Target |
 
-    ID 必须完整匹配 `TYPE-<数字>`（不允许 TASK-001abc 这类脏 ID 混进主路径）。
+    ID 必须完整匹配 `TYPE-<字母数字段串>`（段 = 字母数字、以 -/. 连接 · 如 TASK-001 或 TASK-p23-t1）。
+    2026-12-24 闸门根治①：digits-only 放宽为段串形态——兼容 loquos 仓 TASK-pNNN-tN 惯例（SPRINT-14 起八 Sprint 惯例）；
+    脏 ID 防线由「仅数字」弱化为「段串校验」（前缀后首字符须字母数字 · 禁裸前缀/裸连字符）。
     """
     tasks: List[Dict[str, str]] = []
     for line in text.splitlines():
@@ -460,7 +462,7 @@ def parse_tasks(text: str) -> List[Dict[str, str]]:
         if len(cells) < 6:
             continue
         tid = cells[0].strip("* ")
-        if not re.match(r"^(TASK|SPIKE|REV|DOC)-\d+$", tid):
+        if not re.match(r"^(TASK|SPIKE|REV|DOC)-[A-Za-z0-9][A-Za-z0-9_.-]*$", tid):
             continue
         if len(cells) > 6:
             #  Acceptance 里有未转义的 |：Markdown 表格会把它拆成额外列。
@@ -794,7 +796,7 @@ def cmd_doctor(root: Path) -> int:
             print(f"OK   plan 可解析: {len(meta)} 个元数据 · {len(tasks)} 个任务")
             if not meta:
                 warns.append("plan 元数据为空，格式可能被破坏")
-            pend = [t["id"] for t in tasks if re.match(r"^TASK-\d+$", t["id"]) and "✅" not in t["status"]]
+            pend = [t["id"] for t in tasks if re.match(r"^TASK-[A-Za-z0-9][A-Za-z0-9_.-]*$", t["id"]) and "✅" not in t["status"]]
             print(f"     状态: PLANNING={meta.get('PLANNING','?')} · APPROVED={meta.get('PLAN_APPROVED','?')} · "
                   f"ACTIVE={meta.get('ACTIVE','?')} · 未完成={len(pend)}")
             if not meta.get("VERIFY") or meta.get("VERIFY") in ("(none)",):
@@ -1482,7 +1484,7 @@ def cmd_verify(root: Path, force: bool = False, reuse: bool = False) -> int:
 
     # 前置 0：必须真的解析到任务行，否则「零任务」会被误判成「全部完成」（fail-open）
     all_tasks = parse_tasks(text)
-    main_tasks = [t for t in all_tasks if re.match(r"^TASK-\d+$", t["id"])]
+    main_tasks = [t for t in all_tasks if re.match(r"^TASK-[A-Za-z0-9][A-Za-z0-9_.-]*$", t["id"])]
     if not main_tasks and force:
         print("WARN: --force 放行「零任务」出口闸 —— 没有任何 TASK ✅ 能证明工作已完成，请在汇报中显式说明")
     if not main_tasks and not force:
@@ -1497,7 +1499,7 @@ def cmd_verify(root: Path, force: bool = False, reuse: bool = False) -> int:
     pending = [t["id"] for t in main_tasks if "✅" not in t["status"]]
     aux_pending = [
         t["id"] for t in all_tasks
-        if not re.match(r"^TASK-\d+$", t["id"]) and "✅" not in t["status"]
+        if not re.match(r"^TASK-[A-Za-z0-9][A-Za-z0-9_.-]*$", t["id"]) and "✅" not in t["status"]
     ]
     if aux_pending:
         print("提示: 辅助任务未完成（不阻塞出口闸）：" + ", ".join(aux_pending))
@@ -1877,7 +1879,7 @@ def cmd_sprint_close(root: Path) -> int:
         print("FAIL: plan 不存在")
         return 1
     text = read_text(p)
-    main_tasks = [t for t in parse_tasks(text) if re.match(r"^TASK-\d+$", t["id"])]
+    main_tasks = [t for t in parse_tasks(text) if re.match(r"^TASK-[A-Za-z0-9][A-Za-z0-9_.-]*$", t["id"])]
     if not main_tasks:
         print("FAIL: 无可收口的 TASK（plan 未解析到任务行）——收口要求 Sprint 全 ✅")
         return 1
@@ -1949,8 +1951,8 @@ def _meta_value_error(key: str, value: str) -> Optional[str]:
         except ValueError:
             return "MAX_LOOPS 必须是 1..999 的整数"
     if key in ("ACTIVE", "NEXT", "LAST_DONE"):
-        if v != "(none)" and not re.match(r"^(TASK|SPIKE|REV|DOC)-\d+$", v):
-            return f"{key} 只能是 (none) 或 TASK/SPIKE/REV/DOC-<数字>"
+        if v != "(none)" and not re.match(r"^(TASK|SPIKE|REV|DOC)-[A-Za-z0-9][A-Za-z0-9_.-]*$", v):
+            return f"{key} 只能是 (none) 或 TASK/SPIKE/REV/DOC-<字母数字段串·如 TASK-p23-t1>"
     if key == "RELEASE_BUMP" and v not in ("patch", "minor", "major"):
         return "RELEASE_BUMP 只能是 patch/minor/major"
     return None
